@@ -216,9 +216,76 @@ When you change UI or user-visible behavior, **update the related documentation 
 - Backend-only security hardening → decide on "is this worth telling users?". If yes, add a `security`-category release note; if no, omit
 - Minor copy / color / margin tweaks → omit when isolated; include when bundled in a polish PR
 
+#### Step 4-d. Secret / PII scan for commit messages and PR body (required)
+
+**Run this both right before committing and right before composing the PR body.** Once pushed, commit messages and PR bodies are visible to anyone on a public repo and remain in history even if you edit them later, so pre-submit is the only real defense.
+
+##### What to scan for
+
+| Category | Example patterns |
+|---|---|
+| Credentials | `sk-[A-Za-z0-9]{20,}` (OpenAI etc.), `ghp_` / `gho_` / `ghs_` / `ghu_` / `github_pat_` (GitHub), `xox[baprs]-` (Slack), `AKIA[0-9A-Z]{16}` (AWS), `Bearer\s+[A-Za-z0-9._-]{20,}`, `password\s*[:=]\s*\S+`, `api[_-]?key\s*[:=]\s*\S+`, `secret\s*[:=]\s*\S+`, `-----BEGIN .*PRIVATE KEY-----` |
+| Personal info | Email `[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}`; phone numbers `0\d{1,4}-?\d{1,4}-?\d{3,4}` / `\+\d{1,3}[-\s]?\d{6,14}`; real personal names (full names or kanji names that clearly identify an individual) |
+| Internal URLs / IPs | Private IPs (`10\.\d+\.\d+\.\d+`, `172\.(1[6-9]\|2\d\|3[01])\.\d+\.\d+`, `192\.168\.\d+\.\d+`); internal TLDs like `*.internal` / `*.local` / `*.corp` / `*.intra` / `*.lan`; local paths like `/Users/<name>/` / `/home/<name>/` |
+
+##### Procedure
+
+1. **Collect the text to scan**
+   - Commit: the full commit message you are about to pass to `git commit -m` / HEREDOC
+   - PR body: the full body you are about to pass to `gh pr create --body` (including boilerplate lines like `Closes #N`)
+
+2. **Run pattern matching**
+   - Write the text to a temp variable / file and run `rg` (ripgrep) or `grep -E` for each category
+   - Example:
+     ```bash
+     printf '%s' "$body" | rg -n -i \
+       -e 'sk-[A-Za-z0-9]{20,}' \
+       -e 'ghp_[A-Za-z0-9]{30,}' -e 'github_pat_[A-Za-z0-9_]{50,}' \
+       -e 'xox[baprs]-[A-Za-z0-9-]{10,}' \
+       -e 'AKIA[0-9A-Z]{16}' \
+       -e '(password|secret|api[_-]?key)\s*[:=]\s*\S+' \
+       -e 'Bearer\s+[A-Za-z0-9._-]{20,}' \
+       -e '-----BEGIN .*PRIVATE KEY-----' \
+       -e '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' \
+       -e '\b0\d{1,4}-?\d{1,4}-?\d{3,4}\b' \
+       -e '\b10\.\d{1,3}\.\d{1,3}\.\d{1,3}\b' \
+       -e '\b192\.168\.\d{1,3}\.\d{1,3}\b' \
+       -e '\.(internal|local|corp|intra|lan)\b' \
+       -e '/(Users|home)/[^/[:space:]]+/'
+     ```
+
+3. **When something matches**
+   - Show the user the **line number and the matched fragment**
+   - Have the user choose one of:
+     - **Proceed**: the value is safe to publish (public domain, sample dummy value, `example.com`, etc.)
+     - **Fix**: redact / remove / refactor the fragment, then re-scan
+     - **Abort**: cancel the commit / PR creation
+   - **Claude must not auto-mask the value** — false positives can produce unintended replacements, so the human owns the call
+
+4. **Common false positives** (typical "proceed" cases)
+   - Documentation dummy emails like `example@example.com` / `user@example.com`
+   - `localhost` / `127.0.0.1` / `0.0.0.0` (private, but ubiquitous)
+   - Already-public product domains or URLs the repo already publishes
+   - Public-key fingerprints of OSS projects
+   - Content already in past commits (removal doesn't erase history, so unless new info is being added it is fine to proceed)
+
+##### When skipping is allowed
+
+- Only when the user **explicitly** says "Skip the secret scan" / "No need to scan"
+- Otherwise never skip — run the scan even for one-line commit messages
+
+##### Hard rules for Claude
+
+🚫 Do not skip user confirmation on a hit and proceed thinking "this is probably fine"
+🚫 Do not silently rewrite the matched fragment and submit
+🚫 Do not assume "I can edit the PR body later to remove it" — git history retains it
+✅ When in doubt, stop and show the user
+
 ---
 
 ### Step 5. Push and open the PR
+
+**Before running `gh pr create`, run the Step 4-d secret / PII scan against the PR body as well.** Even if commits passed the scan, the PR body is independent text that needs its own pass.
 
 ```bash
 git push -u origin HEAD
@@ -349,6 +416,7 @@ If there is an in-progress branch, ask the user whether to continue on it or cut
 - [ ] **Added or updated E2E tests** (or stated "not needed / no environment / not added + reason" in the PR body)
 - [ ] Added/updated E2E tests are green locally
 - [ ] **Updated manual / release notes / screenshots** (or stated "not needed / feature does not exist / not done + reason" in the PR body)
+- [ ] **Ran the Step 4-d secret / PII scan on the commit messages and the PR body** (zero hits, or any hits explicitly approved by the user)
 - [ ] `Closes #<number>` is in the PR body (verified via `gh pr view`)
 - [ ] Did **not** merge into main
 - [ ] Did **not** manually close the issue (left OPEN, awaiting PR merge)
