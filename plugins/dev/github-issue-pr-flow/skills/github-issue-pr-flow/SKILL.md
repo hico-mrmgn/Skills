@@ -319,6 +319,31 @@ GitHub は PR 本文または各コミットメッセージに次のキーワー
 
 ---
 
+## ブランチ整理ルール
+
+PR がマージされた後のブランチは溜まりやすい。以下のルールで対応する。
+
+**リモートブランチ**:
+- リポジトリの **`delete_branch_on_merge`** を有効化しておく(GitHub 設定 → Auto-delete head branches)。これで PR マージ時にリモートブランチが自動削除される
+- 確認: `gh api repos/<owner>/<repo> --jq '.delete_branch_on_merge'` が `true` なら OK
+- 有効化されていなければ `gh api -X PATCH repos/<owner>/<repo> -F delete_branch_on_merge=true` で設定
+
+**ローカルブランチ**:
+- グローバル git alias `git cleanup` で掃除する
+- `git cleanup-dry` — 削除対象一覧(`fetch --prune` 後、upstream が `[gone]` のブランチ)
+- `git cleanup` — 上記を `git branch -D`(current・worktree 使用中は自動除外)
+- squash/rebase merge も漏れなく拾える(リモート削除と連動するため)
+
+**いつ実行するか**:
+- Step 0 で main に居ることを確認した後、ブランチが溜まっていそうなら `git cleanup-dry` → `git cleanup`
+- もしくは作業終了後の任意タイミング
+
+**禁止**:
+🚫 `git branch --merged main | xargs git branch -d` の個別運用(squash merge を取りこぼす)
+🚫 `git push origin --delete` での手動リモート削除(自動削除に任せる)
+
+---
+
 ## エッジケース
 
 ### Issue がまだ起票されていない
