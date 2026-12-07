@@ -87,6 +87,12 @@
       "source": "./plugins/dev/github-issue-pr-flow",
       "description": "GitHub Issue → Branch → PR ワークフロースキル",
       "category": "dev"
+    },
+    {
+      "name": "ai-readable-code",
+      "source": "./plugins/dev/ai-readable-code",
+      "description": "AIが読みやすいコードとドキュメントの共通記述ルール（情報アーキテクチャの観点）",
+      "category": "dev"
     }
   ]
 }

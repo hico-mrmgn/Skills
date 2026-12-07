@@ -75,6 +75,7 @@ CLAUDE.md / rules / skills の3層分離方針は [zenn: CLAUDE.md の肥大化�
 | [vercel-deploy](./plugins/dev/vercel-deploy/) | Vercel デプロイ管理・ログ確認・トラブルシュート | 「デプロイして」「ビルドが失敗した」「ログを見せて」 |
 | [code-review](./plugins/dev/code-review/) | コードを7軸で採点・分析しフィードバック | 「コードをレビューして」「採点して」「改善点を教えて」 |
 | [claude-code-workflow](./plugins/dev/claude-code-workflow/) | Claude Code を使った日次コード分析・自動リファクタリングパイプライン設計 | 「夜間分析を組みたい」「Claude Codeで自動化したい」 |
+| [ai-readable-code](./plugins/dev/ai-readable-code/) | AIが読みやすいコード・ドキュメントの共通記述ルール（置き場所・構成・命名・導線・検索性・鮮度）。仕様書は各リポジトリの `docs/specs/` に置く | コードを書く・ファイルを作る・命名する・仕様書や CLAUDE.md を書くとき（自動参照） |
 
 #### 画面を作るとき、`nextjs-mockup` と `lp-creator` の選び方
 

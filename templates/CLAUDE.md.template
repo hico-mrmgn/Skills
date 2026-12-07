@@ -4,6 +4,7 @@
 **インデックスは軽く、中身は必要なときに読み込む**方針で書かれています。
 
 - 恒常ルールの中身は `.claude/rules/*.md` を参照
+- コードを書く・ファイルを作る・命名する・仕様書を書く前に、`ai-readable-code` スキル（`my-skills` マーケットプレイス）の記述ルールを読む
 - ワークフローは Skills（`my-skills` マーケットプレイス）を呼び出す
 - レビューは `.claude/agents/` の並行レビューを使う
 
@@ -95,12 +96,53 @@
 <!-- TODO: 主要ディレクトリのみ。詳細は別ファイルに逃がす。
 
 例:
-- `app/` — Next.js App Router（`(admin)/` `(learner)/` `api/`）
+- `src/app/` — Next.js App Router（ルーティングだけ。`(admin)/` `(learner)/` `api/`）
+- `src/features/<機能名>/` — 機能ごとのコード。各機能の `CLAUDE.md` が入口
+- `src/shared/` — 2つ以上の機能で使うものだけ
 - `db/` — Drizzle スキーマ・マイグレーション・クエリ
-- `lib/supabase/` — Supabase クライアント（server / client 別）
-- `components/ui/` — shadcn コンポーネント
+- `docs/specs/` — 機能の仕様書（1機能1ファイル）
+- `docs/adr/` — 設計判断の記録
 
 詳細は [docs/architecture.md](./docs/architecture.md) を参照。
+-->
+
+---
+
+## 情報の置き場所
+
+実装に必要な情報はすべてこのリポジトリに置く。外部ツール（Notion など）に残すのは議事録などの素材だけ。
+
+| 情報 | 置き場所 |
+|---|---|
+| 機能の仕様・業務ルール・受け入れ条件 | `docs/specs/<機能名>.md` |
+| 設計判断とその理由 | `docs/adr/NNNN-<題名>.md` |
+| 機能ごとの入口・注意点 | `src/features/<機能名>/CLAUDE.md` |
+| 議事録などの素材 | 外部ツール（仕様書の `sources` に URL を書く） |
+
+`docs/specs/` にない仕様は、存在しないものとして扱う。
+
+---
+
+## 用語集
+
+業務用語・UI・DB・コードで同じ呼び名を使う。新しい用語は、使い始める PR でここに足す。
+
+| 業務用語 | 識別子 | 使わない言い換え |
+|---|---|---|
+<!-- TODO: 例
+| 受講者 | learner | student, user |
+-->
+
+---
+
+## 模範実装
+
+同じ種類のコードは、ここに挙げたファイルの書き方に合わせる。
+
+<!-- TODO: 例
+- データ取得：`src/features/course/server/getCourse.ts`
+- フォーム：`src/features/course/ui/CourseForm.tsx`
+- エラー処理：`src/shared/errors/AppError.ts`
 -->
 
 ---
@@ -111,6 +153,7 @@
 
 | スキル | 使うタイミング |
 |---|---|
+| `ai-readable-code` | コードを書く・ファイルを作る・命名する・仕様書や CLAUDE.md を書くとき |
 | `code-review` | コードの品質を7軸で採点したいとき |
 | `playwright-test` | E2Eテストを書くとき |
 | `vercel-deploy` | デプロイ状況を確認するとき |
