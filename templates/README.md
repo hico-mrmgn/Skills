@@ -42,7 +42,12 @@ cp /path/to/Skills/templates/rules/*.md .claude/rules/
 # settings.json を雛形からコピー
 mkdir -p .claude
 cp /path/to/Skills/templates/settings.json.template .claude/settings.json
+
+# 仕様書・設計判断の置き場所を作る
+mkdir -p docs/specs docs/adr
 ```
+
+記述ルール（情報の置き場所・構成・命名など）はコピーせず、`ai-readable-code` プラグインを入れて参照する（`/plugin install ai-readable-code@my-skills`）。仕様書・ADR・機能用 CLAUDE.md のひな形もこのプラグインの `references/templates.md` にある。
 
 ## カスタマイズ方針
 
